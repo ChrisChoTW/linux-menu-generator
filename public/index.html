@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linux Menu Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="logo">Linux Menu Gen</div>
+            <div class="nav-actions">
+                <button id="theme-toggle-btn" class="nav-btn icon-only" title="切換深色/亮色模式">
+                    <!-- Sun Icon (for Dark Mode to switch to Light) -->
+                    <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    <!-- Moon Icon (for Light Mode to switch to Dark) - Hidden by default css logic -->
+                    <svg class="moon-icon hidden" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+                <div class="divider-vertical"></div>
+                <button id="nav-list-btn" class="nav-btn active">全部檔案</button>
+                <button id="nav-create-btn" class="nav-btn">新增設定</button>
+            </div>
+        </nav>
+
+        <!-- View: List (Table) -->
+        <section id="view-list" class="view-section active">
+            <div class="view-header">
+                <h2>系統選單檔案</h2>
+                <div class="header-tools">
+                     <div class="search-wrapper">
+                        <span class="search-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        </span>
+                        <input type="text" id="search-input" placeholder="搜尋..." class="search-input">
+                     </div>
+                     <button id="refresh-btn" class="icon-btn" title="重新整理">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                     </button>
+                </div>
+            </div>
+
+            <!-- Batch Toolbar (Floating or Top) -->
+            <div id="batch-toolbar" class="batch-toolbar hidden">
+                <span id="selected-count">已選取 0 項</span>
+                <div class="batch-actions">
+                    <button id="batch-update-btn" class="btn btn-secondary btn-sm">批次修改</button>
+                    <button id="batch-delete-btn" class="btn btn-danger btn-sm">批次刪除</button>
+                    <button id="cancel-batch-btn" class="btn btn-text btn-sm">取消</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th width="40"><input type="checkbox" id="select-all-checkbox"></th>
+                            <th width="60">Icon</th>
+                            <th>應用程式名稱 (Name)</th>
+                            <th>檔案名稱 (Filename)</th>
+                            <th>執行指令 (Exec)</th>
+                            <th width="120" class="text-right">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="file-table-body">
+                        <!-- Rows injected by JS -->
+                    </tbody>
+                </table>
+                <div id="loading-indicator" class="loading-indicator">載入中...</div>
+            </div>
+        </section>
+
+        <!-- View: Editor (Form + Preview) -->
+        <section id="view-editor" class="view-section hidden">
+            <div class="editor-layout">
+                <div class="editor-header">
+                    <button id="back-to-list-btn" class="btn btn-secondary">← 返回列表</button>
+                    <h2 id="editor-title">新增設定</h2>
+                </div>
+
+                <div class="editor-content-grid">
+                    <!-- Form -->
+                    <div class="form-panel">
+                        <form id="config-form">
+                             <div class="form-group">
+                                <label for="filename">檔案名稱 (Filename)</label>
+                                <div class="input-with-suffix">
+                                    <input type="text" id="filename" placeholder="例如: my-app" required>
+                                    <span class="suffix">.desktop</span>
+                                </div>
+                            </div>
+                            <!-- Other fields same as before -->
+                            <div class="form-group">
+                                <label for="name">應用程式名稱 (Name)</label>
+                                <input type="text" id="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="exec">執行指令 (Exec)</label>
+                                <input type="text" id="exec" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="icon">圖示路徑 (Icon)</label>
+                                <input type="text" id="icon">
+                            </div>
+                            <div class="form-group">
+                                <label for="comment">描述 (Comment)</label>
+                                <input type="text" id="comment">
+                            </div>
+                            <div class="form-group">
+                                <label for="categories">分類 (Categories)</label>
+                                <input type="text" id="categories">
+                                <small class="hint">以分號 ; 分隔</small>
+                            </div>
+                            <div class="form-group checkbox-group">
+                                <label class="checkbox-container">
+                                    Terminal (在終端機中執行)
+                                    <input type="checkbox" id="terminal">
+                                </label>
+                            </div>
+                        </form>
+
+                        <!-- Batch Update Info Box -->
+                        <div id="batch-update-info" class="hidden info-box">
+                             <p><strong>批次修改模式</strong></p>
+                             <p>請填寫您想要統一修改的欄位，留空則保持原樣。</p>
+                        </div>
+                        
+                        <div class="form-actions">
+                             <button id="save-btn" class="btn btn-primary full-width">儲存設定</button>
+                             <button id="batch-save-btn" class="btn btn-primary full-width hidden">執行批次修改</button>
+                        </div>
+                    </div>
+
+                    <!-- Preview -->
+                    <div class="preview-panel">
+                        <div class="panel-header">
+                            <h3>預覽</h3>
+                            <button id="copy-btn" class="btn btn-secondary btn-sm">📋 複製</button>
+                        </div>
+                        <pre><code id="file-preview"></code></pre>
+                        <div class="preview-footer">
+                            <small>路徑預覽: <span id="filepath-preview"></span></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="modal-overlay hidden">
+        <div class="modal">
+            <h3 class="modal-title">確認操作</h3>
+            <p id="confirm-message" class="modal-message">確定要執行此操作嗎？</p>
+            <div class="modal-actions">
+                <button id="confirm-cancel-btn" class="btn btn-secondary">取消</button>
+                <button id="confirm-yes-btn" class="btn btn-danger">確定刪除</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
